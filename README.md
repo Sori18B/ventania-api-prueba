@@ -1,6 +1,7 @@
 # ventania-api-prueba
 
-API ficticia para probar las Conexiones externas de VentanIA. No guarda nada y no usa datos reales.
+API ficticia para probar las Conexiones externas de VentanIA. Usa solo datos ficticios.
+Las citas viven en memoria: se borran con cada reinicio o despliegue, y por eso corre con un solo proceso (`--workers 1`).
 
 | Endpoint | Autenticación | Para probar |
 | :-- | :-- | :-- |
@@ -8,6 +9,9 @@ API ficticia para probar las Conexiones externas de VentanIA. No guarda nada y n
 | `GET /hola/privado/` | Header `x-api-key` | Llave correcta (200) o incorrecta (401) |
 | `GET /hola/lento/?segundos=3` | Header `x-api-key` | Tiempo máximo (0 a 15 segundos) |
 | `GET /pruebita/` | Ninguna | Una operación creada desde el dashboard |
+| `GET /citas/horarios/?fecha=AAAA-MM-DD` | Header `x-api-key` | Guardar una lista de la respuesta |
+| `POST /citas/` con `nombre`, `fecha` y `hora` | Header `x-api-key` | Mandar un cuerpo (201 con folio, 409 si está ocupado) |
+| `GET /citas/{folio}/` | Header `x-api-key` | Parámetro en la ruta (404 si no existe) |
 
 Las rutas llevan diagonal al final. Sin ella Django redirige, y VentanIA no sigue redirecciones.
 

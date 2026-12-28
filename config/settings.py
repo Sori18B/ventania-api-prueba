@@ -20,7 +20,7 @@ DEBUG = os.environ.get("DEBUG") == "true"
 # .railway.app cubre el dominio público y la revisión de salud de Railway
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", ".railway.app"]
 
-INSTALLED_APPS = ["rest_framework", "hola"]
+INSTALLED_APPS = ["rest_framework", "hola", "citas"]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.middleware.common.CommonMiddleware",
