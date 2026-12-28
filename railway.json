@@ -1,0 +1,7 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "deploy": {
+    "startCommand": "gunicorn config.wsgi --bind 0.0.0.0:$PORT --threads 4 --keep-alive 75 --access-logfile -",
+    "healthcheckPath": "/hola/"
+  }
+}
