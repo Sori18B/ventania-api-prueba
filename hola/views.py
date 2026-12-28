@@ -37,3 +37,10 @@ class HolaLentaView(APIView):
             raise ValidationError({"segundos": f"Entero de 0 a {MAX_SEGUNDOS}"})
         time.sleep(int(valor))
         return Response({"mensaje": f"Hola, tardé {valor} segundos"})
+
+
+class PruebitaView(APIView):
+    """GET /pruebita/ sin autenticación."""
+
+    def get(self, request):
+        return Response({"mensaje": "Hola desde pruebita"})

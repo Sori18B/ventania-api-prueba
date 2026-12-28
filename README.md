@@ -7,6 +7,7 @@ API ficticia para probar las Conexiones externas de VentanIA. No guarda nada y n
 | `GET /hola/?nombre=` | Ninguna | Que hay conexión |
 | `GET /hola/privado/` | Header `x-api-key` | Llave correcta (200) o incorrecta (401) |
 | `GET /hola/lento/?segundos=3` | Header `x-api-key` | Tiempo máximo (0 a 15 segundos) |
+| `GET /pruebita/` | Ninguna | Una operación creada desde el dashboard |
 
 Las rutas llevan diagonal al final. Sin ella Django redirige, y VentanIA no sigue redirecciones.
 

@@ -11,6 +11,11 @@ class HolaTests(SimpleTestCase):
         self.assertEqual(self.client.get("/hola/").json()["mensaje"], "Hola mundo")
         self.assertEqual(self.client.get("/hola/?nombre=Eduardo").json()["mensaje"], "Hola Eduardo")
 
+    def test_pruebita_es_publica(self):
+        respuesta = self.client.get("/pruebita/")
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(respuesta.json(), {"mensaje": "Hola desde pruebita"})
+
     def test_privado_exige_la_llave_correcta(self):
         self.assertEqual(self.client.get("/hola/privado/").status_code, 401)
         self.assertEqual(
