@@ -12,6 +12,9 @@ Las citas viven en memoria: se borran con cada reinicio o despliegue, y por eso 
 | `GET /citas/horarios/?fecha=AAAA-MM-DD` | Header `x-api-key` | Guardar una lista de la respuesta |
 | `POST /citas/` con `nombre`, `fecha` y `hora` | Header `x-api-key` | Mandar un cuerpo (201 con folio, 409 si está ocupado) |
 | `GET /citas/{folio}/` | Header `x-api-key` | Parámetro en la ruta (404 si no existe) |
+| `PUT /citas/{folio}/` con todos los campos | Header `x-api-key` | Reemplazar un registro |
+| `PATCH /citas/{folio}/` con los que cambian | Header `x-api-key` | Cambiar solo una parte |
+| `DELETE /citas/{folio}/` | Header `x-api-key` | Respuesta 204 sin cuerpo |
 
 Las rutas llevan diagonal al final. Sin ella Django redirige, y VentanIA no sigue redirecciones.
 

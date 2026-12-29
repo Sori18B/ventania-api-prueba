@@ -21,6 +21,16 @@ class HorarioOcupado(APIException):
     default_detail = "Ese horario no está disponible"
 
 
+def _como_texto(datos: dict) -> dict:
+    """Fecha y hora como texto, igual que las guarda la agenda."""
+    textos = dict(datos)
+    if "fecha" in textos:
+        textos["fecha"] = textos["fecha"].isoformat()
+    if "hora" in textos:
+        textos["hora"] = textos["hora"].strftime("%H:%M")
+    return textos
+
+
 class HorariosView(APIView):
     """GET /citas/horarios/?fecha=AAAA-MM-DD: horarios libres de ese día."""
 
@@ -50,12 +60,37 @@ class CitasView(APIView):
 
 
 class CitaView(APIView):
-    """GET /citas/{folio}/: la cita, o 404 si el folio no existe."""
+    """
+    /citas/{folio}/: GET la consulta, PUT la reemplaza (pide todos los campos), PATCH cambia solo
+    los que lleguen y DELETE la cancela (204 sin cuerpo). 404 si el folio no existe.
+    """
 
     authentication_classes = [ApiKeyAuthentication]
 
     def get(self, request, folio):
-        cita = agenda.buscar(folio)
-        if cita is None:
+        return Response(self._existente(agenda.buscar(folio)))
+
+    def put(self, request, folio):
+        return self._cambiar(request, folio, partial=False)
+
+    def patch(self, request, folio):
+        return self._cambiar(request, folio, partial=True)
+
+    def delete(self, request, folio):
+        self._existente(agenda.cancelar(folio))
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    def _cambiar(self, request, folio, partial):
+        datos = CitaSerializer(data=request.data, partial=partial)
+        datos.is_valid(raise_exception=True)
+        try:
+            cita = agenda.cambiar(folio, _como_texto(datos.validated_data))
+        except HorarioNoDisponible as error:
+            raise HorarioOcupado from error
+        return Response(self._existente(cita))
+
+    @staticmethod
+    def _existente(resultado):
+        if not resultado:
             raise NotFound("No existe una cita con ese folio")
-        return Response(cita)
+        return resultado

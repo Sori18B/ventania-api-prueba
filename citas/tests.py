@@ -64,3 +64,46 @@ class CitasTests(SimpleTestCase):
 
     def test_un_folio_que_no_existe_responde_404(self):
         self.assertEqual(self.get("/citas/CITA-9999/").status_code, 404)
+
+    def enviar(self, metodo, cuerpo=None, folio="CITA-0001"):
+        return getattr(self.client, metodo)(
+            f"/citas/{folio}/", cuerpo, content_type="application/json", headers=self.llave
+        )
+
+    def test_patch_cambia_solo_lo_que_llega(self):
+        self.crear()
+        cambiada = self.enviar("patch", {"hora": "12:00"})
+        self.assertEqual(cambiada.status_code, 200)
+        self.assertEqual(
+            cambiada.json(),
+            {"folio": "CITA-0001", "nombre": "Eduardo", "fecha": LUNES, "hora": "12:00"},
+        )
+        libres = self.get(f"/citas/horarios/?fecha={LUNES}").json()["horarios"]
+        self.assertIn("10:00", libres)
+        self.assertNotIn("12:00", libres)
+
+    def test_put_reemplaza_y_pide_todos_los_campos(self):
+        self.crear()
+        self.assertEqual(self.enviar("put", {"hora": "12:00"}).status_code, 400)
+        nueva = {"nombre": "Ana", "fecha": "2027-01-12", "hora": "09:00"}
+        self.assertEqual(self.enviar("put", nueva).json(), {"folio": "CITA-0001"} | nueva)
+
+    def test_no_se_mueve_a_un_horario_ocupado_pero_si_conserva_el_suyo(self):
+        self.crear()
+        self.crear(nombre="Ana", hora="11:00")
+        self.assertEqual(self.enviar("patch", {"hora": "11:00"}).status_code, 409)
+        self.assertEqual(self.get("/citas/CITA-0001/").json()["hora"], "10:00")
+        self.assertEqual(self.enviar("patch", {"nombre": "Eduardo S."}).status_code, 200)
+
+    def test_delete_cancela_libera_el_horario_y_no_repite_folio(self):
+        self.crear()
+        cancelada = self.enviar("delete")
+        self.assertEqual((cancelada.status_code, cancelada.content), (204, b""))
+        self.assertEqual(self.get("/citas/CITA-0001/").status_code, 404)
+        self.assertEqual(self.crear().json()["folio"], "CITA-0002")
+
+    def test_cambiar_o_cancelar_exige_llave_y_folio_existente(self):
+        completa = {"nombre": "Ana", "fecha": LUNES, "hora": "09:00"}
+        for metodo, cuerpo in (("put", completa), ("patch", {"hora": "09:00"}), ("delete", None)):
+            self.assertEqual(self.enviar(metodo, cuerpo).status_code, 404)
+            self.assertEqual(getattr(self.client, metodo)("/citas/CITA-0001/").status_code, 401)
